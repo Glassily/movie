@@ -1,4 +1,3 @@
-(The file `d:\vs\rust\learn\movie\readme.md` exists, but is empty)
 # Movie — 电影管理工具
 
 一个用 Rust 编写的简单命令行应用，用于管理电影/光盘信息（导入、列出、添加、删除、修改、登录等）。项目演示了使用 `clap` 构建子命令的方式，并将数据保存为本地文件（如 `movies.json` / `DVDs.txt`）。
