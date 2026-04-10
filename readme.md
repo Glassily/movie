@@ -79,7 +79,6 @@ cargo run -- import --path DVDs.txt --append true
 - 若要修改或扩展命令，请编辑 `src/main.rs` 中的 `Commands` 枚举并相应实现处理逻辑。
 
 ## 贡献与许可
-欢迎提出 issue 或 PR。此项目遵循 MIT/类似开源协议（如需声明，请在此处写上具体许可）。
-
+欢迎提出 issue 或 PR。
 ---
 自动生成的 README，仅作说明；若需更详细的用法或示例（或中文/英文版切换），告诉我即可更新。
