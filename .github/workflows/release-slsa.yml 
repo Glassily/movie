@@ -1,0 +1,54 @@
+name: Build and Release Movie with SLSA
+
+# 1. 触发条件：当你推送 v 开头的标签时（例如 v1.0.0）
+on:
+  push:
+    tags:
+      - 'v*'
+
+# 2. 权限设置：SLSA 需要这些权限来签名和发布
+permissions:
+  id-token: write # 用于 SLSA 签名
+  contents: write # 用于创建 Release 并上传文件
+  actions: read   # 用于读取工作流信息
+
+jobs:
+  # --- 第一阶段：构建 Rust 项目 ---
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      # 将计算出的文件哈希值传递给下一个任务
+      digests: ${{ steps.hash.outputs.digests }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 编译你的 movie 项目
+      - name: Build Release Binary
+        run: |
+          cargo build --release
+          # 这里的 movie 对应你 Cargo.toml 里的 name = "movie"
+          # 编译好的文件通常在 target/release/movie
+          echo "Build complete."
+
+      # 计算二进制文件的哈希值
+      - name: Generate Subject (Hash)
+        id: hash
+        run: |
+          # 计算 target/release/movie 的 SHA256 并转为 base64
+          echo "digests=$(sha256sum target/release/movie | base64 -w0)" >> "${GITHUB_OUTPUT}"
+
+  # --- 第二阶段：生成 SLSA Provenance 并发布 ---
+  provenance:
+    needs: [build]
+    permissions:
+      id-token: write
+      contents: write
+      actions: read
+    # 调用 SLSA 官方通用生成器
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v1.9.0
+    with:
+      # 接收上一个任务传来的哈希值
+      base64-subjects: "${{ needs.build.outputs.digests }}"
+      upload-assets: true # 自动把文件和证明上传到 Release 页面
